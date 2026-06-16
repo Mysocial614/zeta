@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            950: '#0b0f19',
+                            900: '#111827',
+                            800: '#1f2937',
+                            700: '#374151',
+                            400: '#9ca3af',
+                            300: '#d1d5db',
+                            200: '#e5e7eb',
+                            100: '#f3f4f6'
+                        },
+                        amber: {
+                            500: '#f59e0b',
+                            400: '#fbbf24',
+                            300: '#fcd34d'
+                        },
+                        cyan: {
+                            400: '#22d3ee',
+                            500: '#06b6d4'
+                        },
+                        emerald: {
+                            400: '#34d399'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: ui-sans-serif, system-ui, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #111827; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+    </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden select-none">
+
+    <header class="bg-slate-900 border-b border-slate-800 p-4 shrink-0 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <h1 class="text-lg font-black tracking-wider text-slate-100 uppercase font-mono">Terminal Engine</h1>
+                <div class="flex items-center gap-2 mt-1">
+                    <input type="date" id="global-target-date" onchange="handleDateSwitch()" class="bg-slate-950 border border-slate-800 rounded px-2 py-0.5 text-xs font-mono text-cyan-400 focus:outline-none focus:border-cyan-500">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-3 w-full sm:w-auto min-w-[320px]">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                    <div class="text-[10px] font-mono font-bold tracking-widest text-slate-400 uppercase">Gross Revenue</div>
+                    <div id="today-sales-val" class="text-sm font-black text-amber-400 font-mono mt-0.5">Rs 0.00</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                    <div class="text-[10px] font-mono font-bold tracking-widest text-slate-400 uppercase">Net Yield</div>
+                    <div id="today-profit" class="text-sm font-black text-emerald-400 font-mono mt-0.5">Rs 0.00</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                    <div class="text-[10px] font-mono font-bold tracking-widest text-slate-400 uppercase">Total Units</div>
+                    <div id="today-volume" class="text-sm font-black text-cyan-400 font-mono mt-0.5">0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-slate-900 border-b border-slate-800 px-4 shrink-0 flex gap-2">
+        <button onclick="switchView('counter')" id="nav-counter" class="px-4 py-2.5 text-xs font-mono font-black tracking-wider border-b-2 border-amber-500 text-amber-500 uppercase transition">Sales Interface</button>
+        <button onclick="switchView('insights')" id="nav-insights" class="px-4 py-2.5 text-xs font-mono font-black tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-200 uppercase transition">Analytics Ledger</button>
+        <button onclick="switchView('registry')" id="nav-registry" class="px-4 py-2.5 text-xs font-mono font-black tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-200 uppercase transition">Product Registry</button>
+    </nav>
+
+    <main class="flex-1 overflow-y-auto p-4 custom-scrollbar">
+        <div class="max-w-7xl mx-auto h-full">
+
+            <section id="view-counter" class="space-y-4">
+                <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                    <div id="category-bar-container" class="hidden overflow-x-auto custom-scrollbar whitespace-nowrap py-1 flex items-center gap-2 flex-1 pr-4">
+                        <div id="category-filter-bar" class="flex gap-2"></div>
+                    </div>
+                    <div class="w-full md:w-64 shrink-0">
+                        <input type="text" id="counter-search" oninput="renderCounterGrid()" placeholder="Filter counter arrays..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-slate-700">
+                    </div>
+                </div>
+
+                <div id="starred-section" class="hidden space-y-2">
+                    <div class="text-[11px] font-mono font-bold tracking-wider text-amber-400 uppercase flex items-center gap-1.5">
+                        <span>Pinned Core Matrices</span>
+                        <span id="starred-counter" class="text-slate-500 font-normal"></span>
+                    </div>
+                    <div id="starred-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+                    <hr class="border-slate-900 my-4">
+                </div>
+
+                <div id="grid-container-wrapper" class="space-y-2">
+                    <div id="grid-title" class="text-[11px] font-mono font-bold tracking-wider text-slate-400 uppercase">Operational Items:</div>
+                    <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+                </div>
+            </section>
+
+            <section id="view-insights" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 lg:col-span-2 space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                            <h2 class="text-xs font-mono font-black tracking-wider text-slate-300 uppercase">Historical Audit Logs</h2>
+                            <select id="leaderboard-range" onchange="renderHistory()" class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs font-mono text-cyan-400 focus:outline-none">
+                                <option value="ALL">All Recorded History</option>
+                                <option value="TODAY">Active Target Day</option>
+                                <option value="MONTH">Current Calendar Month</option>
+                            </select>
+                        </div>
+                        <div id="history-list" class="space-y-2 max-h-[500px] overflow-y-auto custom-scrollbar pr-1"></div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                            <h2 class="text-xs font-mono font-black tracking-wider text-slate-300 uppercase border-b border-slate-800 pb-2">Range Metrics</h2>
+                            <div class="space-y-2 text-xs font-mono">
+                                <div class="flex justify-between py-1 border-b border-slate-800/40"><span class="text-slate-400">Range Gross:</span><span id="meta-range-revenue" class="text-slate-200 font-bold">Rs 0.00</span></div>
+                                <div class="flex justify-between py-1 border-b border-slate-800/40"><span class="text-slate-400">Range Net Yield:</span><span id="meta-range-profit" class="text-emerald-400 font-bold">Rs 0.00</span></div>
+                                <div class="flex justify-between py-1 border-b border-slate-800/40"><span class="text-slate-400">Daily Revenue Avg:</span><span id="avg-daily-sale" class="text-slate-200 font-bold">Rs 0.00</span></div>
+                                <div class="flex justify-between py-1 border-b border-slate-800/40"><span class="text-slate-400">Daily Profit Avg:</span><span id="avg-daily-profit-amt" class="text-emerald-400 font-bold">Rs 0.00</span></div>
+                                <div class="flex justify-between py-1"><span class="text-slate-400">Net Profit Margin:</span><span id="avg-daily-profit-pct" class="text-cyan-400 font-bold">0.00%</span></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                            <h2 class="text-xs font-mono font-black tracking-wider text-amber-400 uppercase border-b border-slate-800 pb-2">Yield Optimizers (Net Yield MVP)</h2>
+                            <div id="mvp-rankings-list" class="space-y-1.5"></div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                            <h2 class="text-xs font-mono font-black tracking-wider text-cyan-400 uppercase border-b border-slate-800 pb-2">High Volume Assets (Unit Sales)</h2>
+                            <div id="fav-rankings-list" class="space-y-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-registry" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <h2 id="form-title" class="text-xs font-mono font-black tracking-wider text-slate-300 uppercase border-b border-slate-800 pb-3 mb-4">Create New Stock Item</h2>
+                        <form id="product-form" onsubmit="saveProduct(event)" class="space-y-3.5">
+                            <input type="hidden" id="edit-id">
+                            <div>
+                                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Asset Name</label>
+                                <input type="text" id="prod-name" required autocomplete="off" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-slate-700">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Functional Category</label>
+                                <select id="prod-category-select" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-slate-700"></select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Base Buy Cost</label>
+                                    <input type="text" id="prod-buy" required autocomplete="off" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-slate-700">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Default Base Sell</label>
+                                    <input type="text" id="prod-sell" required autocomplete="off" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-slate-700">
+                                </div>
+                            </div>
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono font-black text-xs py-2 rounded-lg transition uppercase tracking-wider">Commit Asset</button>
+                                <button type="button" onclick="clearProductForm()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs px-3 rounded-lg transition">Reset</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                        <h2 class="text-xs font-mono font-black tracking-wider text-slate-300 uppercase border-b border-slate-800 pb-2">Category Node Sub-Matrix</h2>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-cat-name" placeholder="New structural tag..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-slate-700">
+                            <button onclick="addCategory()" class="bg-slate-800 hover:bg-slate-700 text-cyan-400 font-mono font-black text-xs px-3 rounded-lg border border-slate-700 transition">Inject</button>
+                        </div>
+                        <div id="categories-badge-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                        <h2 class="text-xs font-mono font-black tracking-wider text-cyan-400 uppercase border-b border-slate-800 pb-2">System Storage Utilities</h2>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="exportSystemState()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono font-black text-[11px] py-2 rounded-lg border border-slate-700 transition uppercase tracking-wider">Export JSON</button>
+                            <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono font-black text-[11px] py-2 rounded-lg border border-slate-700 transition uppercase tracking-wider text-center cursor-pointer block">
+                                Import JSON
+                                <input type="file" id="import-state-file" onchange="importSystemState(event)" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 lg:col-span-2 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
+                        <h2 class="text-xs font-mono font-black tracking-wider text-slate-300 uppercase">Registered Assets Index</h2>
+                        <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="Search index parameters..." class="w-full sm:w-48 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-300 focus:outline-none focus:border-slate-700">
+                    </div>
+                    <div id="catalog-list" class="space-y-2 max-h-[500px] overflow-y-auto custom-scrollbar pr-1"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const STARRED_MAX_LIMIT = 20;
+        
+        let state = {
+            products: [],
+            categories: ["General"],
+            sales: {}
+        };
+
+        let currentCategoryFilter = "ALL";
+        let activeTransientPrices = {};
+
+        function initTerminalState() {
+            const raw = localStorage.getItem("terminal_pos_state_v2");
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.products) state.products = parsed.products;
+                    if (parsed.categories) state.categories = parsed.categories;
+                    if (parsed.sales) state.sales = parsed.sales;
+                } catch (e) {
+                    console.error("State core unreadable. Reinitializing schema.");
+                }
+            }
+            
+            if (!state.categories.includes("General")) {
+                state.categories.unshift("General");
+            }
+            
+            setTargetDateToCurrent();
+            syncOperationalState();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem("terminal_pos_state_v2", JSON.stringify(state));
+        }
+
+        function syncOperationalState() {
+            renderCategoryManagement();
+            renderCategoryBar();
+            renderCounterGrid();
+            calculateTodayStats();
+            renderCatalog();
+            renderHistory();
+        }
+
+        function setTargetDateToCurrent() {
+            const dateInput = document.getElementById("global-target-date");
+            if (dateInput && !dateInput.value) {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, "0");
+                const day = String(now.getDate()).padStart(2, "0");
+                dateInput.value = `${year}-${month}-${day}`;
+            }
+        }
+
+        function getTargetDateKey() {
+            const dateInput = document.getElementById("global-target-date");
+            return dateInput ? dateInput.value : "2026-06-16";
+        }
+
+        function handleDateSwitch() {
+            activeTransientPrices = {};
+            renderCounterGrid();
+            calculateTodayStats();
+            renderHistory();
+        }
+
+        function switchView(viewId) {
+            ["counter", "insights", "registry"].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add("hidden");
+                document.getElementById(`nav-${v}`).classList.remove("border-amber-500", "text-amber-500");
+                document.getElementById(`nav-${v}`).classList.add("border-transparent", "text-slate-400");
+            });
+
+            document.getElementById(`view-${viewId}`).classList.remove("hidden");
+            document.getElementById(`nav-${viewId}`).classList.remove("border-transparent", "text-slate-400");
+            document.getElementById(`nav-${viewId}`).classList.add("border-amber-500", "text-amber-500");
+            
+            if (viewId === "insights") renderHistory();
+            if (viewId === "registry") renderCatalog();
+            if (viewId === "counter") renderCounterGrid();
+        }
+
+        function formatDecimal(num) {
+            return (Number(num) || 0).toFixed(2);
+        }
+
+        function evaluateInlineMath(inputEl) {
+            if (!inputEl) return 0;
+            let rawStr = inputEl.value.trim();
+            try {
+                const sanitized = rawStr.replace(/[^0-9+\-*/().\s]/g, "");
+                const evaluated = new Function(`return (${sanitized})`)();
+                const outNum = parseFloat(evaluated);
+                return isNaN(outNum) || !isFinite(outNum) ? 0 : outNum;
+            } catch (err) {
+                return parseFloat(rawStr) || 0;
+            }
+        }
+
+        function tweakCardPrice(prodId, delta) {
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            if (activeTransientPrices[prodId] === undefined) {
+                activeTransientPrices[prodId] = prod.sell;
+            }
+
+            activeTransientPrices[prodId] += delta;
+            if (activeTransientPrices[prodId] < 0) activeTransientPrices[prodId] = 0;
+
+            const element = document.getElementById(`price-preview-${prodId}`);
+            if (element) {
+                element.innerText = `Rs ${formatDecimal(activeTransientPrices[prodId])}`;
+                if (activeTransientPrices[prodId] !== prod.sell) {
+                    element.classList.remove("text-amber-400");
+                    element.classList.add("text-cyan-400", "font-black");
+                } else {
+                    element.classList.remove("text-cyan-400", "font-black");
+                    element.classList.add("text-amber-400");
+                }
+            }
+        }
+
+        function getActiveCardPrice(prodId) {
+            if (activeTransientPrices[prodId] !== undefined) {
+                return activeTransientPrices[prodId];
+            }
+            const prod = state.products.find(p => p.id === prodId);
+            return prod ? prod.sell : 0;
+        }
+
+        function addCategory() {
+            const input = document.getElementById("new-cat-name");
+            if (!input) return;
+            const cleanName = input.value.trim();
+            if (!cleanName) return;
+
+            if (state.categories.some(c => c.toLowerCase() === cleanName.toLowerCase())) {
+                alert("Category node collision detected.");
+                return;
+            }
+
+            state.categories.push(cleanName);
+            state.categories.sort();
+            saveToStorage();
+            input.value = "";
+            renderCategoryManagement();
+            renderCategoryBar();
+        }
+
+        function deleteCategory(catName) {
+            if (catName === "General") {
+                alert("Core system root matrix cannot be erased.");
+                return;
+            }
+            if (confirm(`Erase category node "${catName}"? Linked assets will fallback to default "General".`)) {
+                state.products.forEach(p => {
+                    if (p.category === catName) p.category = "General";
+                });
+                state.categories = state.categories.filter(c => c !== catName);
+                if (currentCategoryFilter === catName.toUpperCase()) currentCategoryFilter = "ALL";
+                saveToStorage();
+                syncOperationalState();
+            }
+        }
+
+        function renderCategoryManagement() {
+            const listContainer = document.getElementById("categories-badge-list");
+            const dropdown = document.getElementById("prod-category-select");
+            if (!listContainer || !dropdown) return;
+
+            listContainer.innerHTML = "";
+            dropdown.innerHTML = "";
+
+            state.categories.forEach(cat => {
+                const badge = document.createElement("div");
+                badge.className = "flex items-center gap-1.5 bg-slate-900 border border-slate-800 text-[11px] font-mono px-2.5 py-1 rounded-md text-slate-300";
+                
+                const label = document.createElement("span");
+                label.textContent = cat;
+                badge.appendChild(label);
+
+                if (cat !== "General") {
+                    const delBtn = document.createElement("button");
+                    delBtn.className = "text-red-400 font-bold hover:text-red-300 ml-1";
+                    delBtn.textContent = "×";
+                    delBtn.onclick = () => deleteCategory(cat);
+                    badge.appendChild(delBtn);
+                }
+                listContainer.appendChild(badge);
+
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.textContent = cat;
+                dropdown.appendChild(opt);
+            });
+        }
+
+        function setCategoryFilter(catName) {
+            currentCategoryFilter = catName;
+            renderCategoryBar();
+            renderCounterGrid();
+        }
+
+        function renderCategoryBar() {
+            const barContainer = document.getElementById("category-bar-container");
+            const bar = document.getElementById("category-filter-bar");
+            if (!bar || !barContainer) return;
+
+            if (!state.products || state.products.length === 0) {
+                barContainer.classList.add("hidden");
+                return;
+            }
+
+            barContainer.classList.remove("hidden");
+            bar.innerHTML = "";
+
+            const isStarredActive = currentCategoryFilter === "STARRED_ONLY";
+            const starBtn = document.createElement("button");
+            starBtn.onclick = () => setCategoryFilter("STARRED_ONLY");
+            starBtn.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-wider font-mono uppercase transition border ${
+                isStarredActive ? "bg-amber-500 text-slate-950 border-amber-500" : "bg-slate-900 text-amber-400 border-slate-800 hover:bg-slate-800"
+            }`;
+            starBtn.textContent = "★ Pinned";
+            bar.appendChild(starBtn);
+
+            const activeCategories = new Set();
+            state.products.forEach(p => { if (p.category) activeCategories.add(p.category.trim().toUpperCase()); });
+            const sortedCategories = ["ALL", ...Array.from(activeCategories).sort()];
+
+            sortedCategories.forEach(cat => {
+                const isSelected = currentCategoryFilter === cat;
+                const btn = document.createElement("button");
+                btn.onclick = () => setCategoryFilter(cat);
+                btn.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-wider font-mono uppercase transition border ${
+                    isSelected ? "bg-amber-500 text-slate-950 border-amber-500" : "bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800"
+                }`;
+                btn.textContent = cat;
+                bar.appendChild(btn);
+            });
+        }
+
+        function toggleStarState(prodId, event) {
+            if (event) event.stopPropagation();
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            if (!prod.starred) {
+                if (state.products.filter(p => p.starred).length >= STARRED_MAX_LIMIT) {
+                    alert(`Operational constraint limit reached. Maximum ${STARRED_MAX_LIMIT} items can be pinned.`);
+                    return;
+                }
+                prod.starred = true;
+            } else {
+                prod.starred = false;
+            }
+
+            saveToStorage();
+            renderCounterGrid();
+            renderCategoryBar();
+        }
+
+        function adjustSaleLine(prodId, amount) {
+            const targetDateKey = getTargetDateKey();
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            const targetPrice = getActiveCardPrice(prodId);
+
+            if (!state.sales[targetDateKey]) state.sales[targetDateKey] = {};
+            if (!state.sales[targetDateKey][prodId]) state.sales[targetDateKey][prodId] = [];
+
+            let entryList = state.sales[targetDateKey][prodId];
+            let existingEntry = entryList.find(e => e.sell === targetPrice);
+
+            if (existingEntry) {
+                existingEntry.qty += amount;
+                if (existingEntry.qty <= 0) {
+                    state.sales[targetDateKey][prodId] = entryList.filter(e => e.sell !== targetPrice);
+                }
+            } else if (amount > 0) {
+                entryList.push({
+                    sell: targetPrice,
+                    buy: prod.buy || 0,
+                    qty: amount
+                });
+            }
+
+            if (state.sales[targetDateKey][prodId].length === 0) {
+                delete state.sales[targetDateKey][prodId];
+            }
+            if (Object.keys(state.sales[targetDateKey]).length === 0) {
+                delete state.sales[targetDateKey];
+            }
+
+            // Immediately clear transient override state to enforce snapping price back to master base schema
+            delete activeTransientPrices[prodId];
+
+            saveToStorage();
+            renderCounterGrid();
+            calculateTodayStats();
+        }
+
+        function getRecordedQuantityForPrice(targetDaySales, prodId, currentPrice) {
+            if (!targetDaySales || !targetDaySales[prodId]) return 0;
+            const entry = targetDaySales[prodId].find(e => e.sell === currentPrice);
+            return entry ? entry.qty : 0;
+        }
+
+        function getCumulativeQuantity(targetDaySales, prodId) {
+            if (!targetDaySales || !targetDaySales[prodId]) return 0;
+            return targetDaySales[prodId].reduce((acc, curr) => acc + (curr.qty || 0), 0);
+        }
+
+        function renderCounterGrid() {
+            const grid = document.getElementById("product-grid");
+            const starredGrid = document.getElementById("starred-grid");
+            const starredSection = document.getElementById("starred-section");
+            const starredCounter = document.getElementById("starred-counter");
+            const gridTitle = document.getElementById("grid-title");
+            const gridContainerWrapper = document.getElementById("grid-container-wrapper");
+            const searchInput = document.getElementById("counter-search");
+            const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+            if (!grid || !starredGrid || !starredSection || !gridContainerWrapper) return;
+
+            grid.innerHTML = "";
+            starredGrid.innerHTML = "";
+
+            const targetDateKey = getTargetDateKey();
+            const targetDaySales = state.sales[targetDateKey] || {};
+
+            if (!state.products || state.products.length === 0) {
+                starredSection.classList.add("hidden");
+                gridContainerWrapper.classList.add("hidden");
+                grid.className = "block text-center py-12 text-slate-500 text-xs font-mono";
+                grid.textContent = "Registry initialization required. Insert catalog items.";
+                return;
+            }
+
+            let baseProducts = state.products;
+            if (searchQuery) {
+                baseProducts = baseProducts.filter(p => 
+                    p.name.toLowerCase().includes(searchQuery) || 
+                    p.category.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            const starredItems = baseProducts.filter(p => p.starred);
+
+            if (currentCategoryFilter === "STARRED_ONLY") {
+                gridContainerWrapper.classList.add("hidden");
+                starredSection.classList.remove("hidden");
+                if (starredCounter) starredCounter.textContent = `(${starredItems.length}/${STARRED_MAX_LIMIT} active)`;
+                
+                if (starredItems.length > 0) {
+                    starredGrid.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3";
+                    starredItems.forEach(prod => { starredGrid.appendChild(createProductCardElement(prod, targetDaySales)); });
+                } else {
+                    starredGrid.className = "block text-center py-8 text-slate-600 text-xs font-mono bg-slate-900/30 rounded-xl border border-slate-900";
+                    starredGrid.textContent = searchQuery ? "No pinned assets match criteria query." : "No pinned elements mapped.";
+                }
+                return;
+            }
+
+            if (starredItems.length > 0 && !searchQuery) {
+                starredSection.classList.remove("hidden");
+                if (starredCounter) starredCounter.textContent = `(${starredItems.length}/${STARRED_MAX_LIMIT})`;
+                starredItems.forEach(prod => { starredGrid.appendChild(createProductCardElement(prod, targetDaySales)); });
+            } else {
+                starredSection.classList.add("hidden");
+            }
+
+            gridContainerWrapper.classList.remove("hidden");
+            let filteredProducts = [...baseProducts].sort((a, b) => a.name.localeCompare(b.name));
+
+            if (currentCategoryFilter !== "ALL") {
+                filteredProducts = filteredProducts.filter(p => p.category.trim().toUpperCase() === currentCategoryFilter);
+                if (gridTitle) gridTitle.textContent = `${currentCategoryFilter} Array Segment:`;
+            } else {
+                if (gridTitle) gridTitle.textContent = "All Tracked Inventory Matrices:";
+            }
+
+            if (filteredProducts.length === 0) {
+                grid.className = "block text-center py-8 text-slate-600 text-xs font-mono";
+                grid.textContent = "No relational assets clear this filter node.";
+                return;
+            }
+
+            grid.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3";
+            filteredProducts.forEach(prod => { grid.appendChild(createProductCardElement(prod, targetDaySales)); });
+        }
+
+        function createProductCardElement(prod, targetDaySales) {
+            const currentActivePrice = getActiveCardPrice(prod.id);
+            const priceSpecificQty = getRecordedQuantityForPrice(targetDaySales, prod.id, currentActivePrice);
+            const totalItemUnits = getCumulativeQuantity(targetDaySales, prod.id);
+
+            const card = document.createElement("div");
+            card.className = "bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between items-center text-center h-44 shadow-md relative group hover:border-slate-700 transition duration-150";
+
+            const starBtn = document.createElement("button");
+            starBtn.className = `absolute top-2 left-2 text-sm font-bold focus:outline-none leading-none transition ${prod.starred ? 'text-amber-400' : 'text-slate-700 hover:text-slate-500'}`;
+            starBtn.textContent = prod.starred ? "★" : "☆";
+            starBtn.onclick = (e) => toggleStarState(prod.id, e);
+            card.appendChild(starBtn);
+
+            const headerContainer = document.createElement("div");
+            headerContainer.className = "w-full pointer-events-none";
+            
+            const catLabel = document.createElement("div");
+            catLabel.className = "text-[8px] font-mono tracking-widest text-slate-500 uppercase truncate px-4";
+            catLabel.textContent = prod.category;
+            headerContainer.appendChild(catLabel);
+
+            const nameLabel = document.createElement("div");
+            nameLabel.className = "text-xs font-black text-slate-200 truncate px-1 uppercase tracking-tight mt-0.5";
+            nameLabel.textContent = prod.name;
+            headerContainer.appendChild(nameLabel);
+            card.appendChild(headerContainer);
+
+            const priceController = document.createElement("div");
+            priceController.className = "flex items-center justify-between w-full max-w-[130px] bg-slate-950/80 border border-slate-800/60 rounded-lg p-0.5 mt-1";
+            
+            const decPrice = document.createElement("button");
+            decPrice.className = "text-[10px] font-mono font-black text-red-400 hover:bg-slate-800/80 rounded px-1.5 py-0.5 select-none";
+            decPrice.textContent = "-5";
+            decPrice.onclick = () => tweakCardPrice(prod.id, -5);
+            
+            const pricePreview = document.createElement("span");
+            pricePreview.id = `price-preview-${prod.id}`;
+            pricePreview.className = `text-[11px] font-mono ${currentActivePrice !== prod.sell ? 'text-cyan-400 font-black' : 'text-amber-400 font-bold'}`;
+            pricePreview.textContent = `Rs ${formatDecimal(currentActivePrice)}`;
+            
+            const incPrice = document.createElement("button");
+            incPrice.className = "text-[10px] font-mono font-black text-emerald-400 hover:bg-slate-800/80 rounded px-1.5 py-0.5 select-none";
+            incPrice.textContent = "+5";
+            incPrice.onclick = () => tweakCardPrice(prod.id, 5);
+
+            priceController.appendChild(decPrice);
+            priceController.appendChild(pricePreview);
+            priceController.appendChild(incPrice);
+            card.appendChild(priceController);
+
+            const volumeDisplay = document.createElement("div");
+            volumeDisplay.className = "flex items-baseline justify-center gap-1.5 my-1.5";
+            
+            const primaryQty = document.createElement("span");
+            primaryQty.className = "text-2xl font-black text-cyan-400 font-mono tracking-tight";
+            primaryQty.textContent = priceSpecificQty;
+            volumeDisplay.appendChild(primaryQty);
+
+            if (totalItemUnits > priceSpecificQty) {
+                const multiPriceIndicator = document.createElement("span");
+                multiPriceIndicator.className = "text-[10px] font-mono text-slate-500 font-bold";
+                multiPriceIndicator.textContent = `(Σ ${totalItemUnits})`;
+                volumeDisplay.appendChild(multiPriceIndicator);
+            }
+            card.appendChild(volumeDisplay);
+
+            const controlGrid = document.createElement("div");
+            controlGrid.className = "grid grid-cols-2 gap-2 w-full";
+            
+            const minusBtn = document.createElement("button");
+            minusBtn.className = "bg-slate-800 hover:bg-slate-700 text-slate-200 font-black py-1 rounded-lg text-sm transition select-none border border-slate-700/40";
+            minusBtn.textContent = "-";
+            minusBtn.onclick = () => adjustSaleLine(prod.id, -1);
+
+            const plusBtn = document.createElement("button");
+            plusBtn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1 rounded-lg text-sm transition select-none shadow-sm";
+            plusBtn.textContent = "+";
+            plusBtn.onclick = () => adjustSaleLine(prod.id, 1);
+
+            controlGrid.appendChild(minusBtn);
+            controlGrid.appendChild(plusBtn);
+            card.appendChild(controlGrid);
+
+            return card;
+        }
+
+        function calculateTodayStats() {
+            const targetDateKey = getTargetDateKey();
+            const targetDaySales = state.sales[targetDateKey];
+            let profit = 0, volume = 0, grossSales = 0;
+
+            if (targetDaySales && typeof targetDaySales === "object") {
+                Object.keys(targetDaySales).forEach(prodId => {
+                    const lines = targetDaySales[prodId];
+                    if (Array.isArray(lines)) {
+                        lines.forEach(entry => {
+                            const qty = entry.qty || 0;
+                            grossSales += (entry.sell || 0) * qty;
+                            profit += ((entry.sell || 0) - (entry.buy || 0)) * qty;
+                            volume += qty;
+                        });
+                    }
+                });
+            }
+
+            const tsVal = document.getElementById("today-sales-val");
+            const tProf = document.getElementById("today-profit");
+            const tVol = document.getElementById("today-volume");
+
+            if (tsVal) tsVal.textContent = `Rs ${formatDecimal(grossSales)}`;
+            if (tProf) tProf.textContent = `Rs ${formatDecimal(profit)}`;
+            if (tVol) tVol.textContent = volume;
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById("edit-id").value;
+            const name = document.getElementById("prod-name").value.trim();
+            const category = document.getElementById("prod-category-select").value;
+            
+            const buyInput = document.getElementById("prod-buy");
+            const sellInput = document.getElementById("prod-sell");
+
+            const buy = evaluateInlineMath(buyInput);
+            const sell = evaluateInlineMath(sellInput);
+
+            if (id) {
+                const index = state.products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    const existingStarred = state.products[index].starred || false;
+                    state.products[index] = { id, name, category, buy, sell, starred: existingStarred };
+                }
+            } else {
+                state.products.push({ id: Date.now().toString(), name, category, buy, sell, starred: false });
+            }
+
+            saveToStorage();
+            clearProductForm();
+            syncOperationalState();
+        }
+
+        function editProduct(id) {
+            const prod = state.products.find(p => p.id === id);
+            if (prod) {
+                document.getElementById("edit-id").value = prod.id;
+                document.getElementById("prod-name").value = prod.name;
+                document.getElementById("prod-category-select").value = prod.category;
+                document.getElementById("prod-buy").value = prod.buy;
+                document.getElementById("prod-sell").value = prod.sell;
+                document.getElementById("form-title").textContent = "Modify Asset Parameters";
+                document.getElementById("prod-name").focus();
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm("Erase item structural deployment map from runtime index?")) {
+                state.products = state.products.filter(p => p.id !== id);
+                delete activeTransientPrices[id];
+                saveToStorage();
+                syncOperationalState();
+            }
+        }
+
+        function clearProductForm() {
+            document.getElementById("edit-id").value = "";
+            document.getElementById("product-form").reset();
+            document.getElementById("form-title").textContent = "Create New Stock Item";
+        }
+
+        function renderCatalog() {
+            const container = document.getElementById("catalog-list");
+            if (!container) return;
+            container.innerHTML = "";
+
+            const searchInput = document.getElementById("catalog-search");
+            const catalogQuery = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+            if (!state.products || state.products.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-600 text-center py-6 font-mono">Registry system empty. Add core assets.</div>`;
+                return;
+            }
+
+            let sortedRegistryList = [...state.products].sort((a, b) => {
+                const catCompare = a.category.localeCompare(b.category);
+                return catCompare !== 0 ? catCompare : a.name.localeCompare(b.name);
+            });
+
+            if (catalogQuery) {
+                sortedRegistryList = sortedRegistryList.filter(p => 
+                    p.name.toLowerCase().includes(catalogQuery) || 
+                    p.category.toLowerCase().includes(catalogQuery)
+                );
+            }
+
+            if (sortedRegistryList.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-600 text-center py-6 font-mono">No localized query assets found.</div>`;
+                return;
+            }
+
+            sortedRegistryList.forEach(prod => {
+                const pBuy = prod.buy || 0;
+                const pSell = prod.sell || 0;
+                const margin = pSell - pBuy;
+                const markupPercent = pBuy > 0 ? ((margin / pBuy) * 100).toFixed(1) : "0.0";
+
+                let marginColor = "text-red-400";
+                if (parseFloat(markupPercent) >= 25) marginColor = "text-emerald-400";
+                else if (parseFloat(markupPercent) >= 12) marginColor = "text-amber-400";
+
+                const row = document.createElement("div");
+                row.className = "bg-slate-900 p-3 rounded-xl flex justify-between items-center border border-slate-800 text-xs shadow-sm hover:border-slate-700/60 transition";
+                
+                const infoSec = document.createElement("div");
+                infoSec.className = "truncate pr-2 max-w-[70%]";
+                
+                const metaLine = document.createElement("div");
+                metaLine.className = "flex items-center gap-2 flex-wrap";
+                
+                const pinIndicator = document.createElement("span");
+                pinIndicator.className = `text-xs ${prod.starred ? 'text-amber-400' : 'text-slate-700'}`;
+                pinIndicator.textContent = "★";
+                metaLine.appendChild(pinIndicator);
+
+                const tagNode = document.createElement("span");
+                tagNode.className = "text-[9px] font-mono bg-slate-950 px-2 py-0.5 rounded text-slate-400 uppercase border border-slate-800";
+                tagNode.textContent = prod.category;
+                metaLine.appendChild(tagNode);
+
+                const nameNode = document.createElement("span");
+                nameNode.className = "font-black text-slate-200 uppercase truncate";
+                nameNode.textContent = prod.name;
+                metaLine.appendChild(nameNode);
+                infoSec.appendChild(metaLine);
+
+                const metricLine = document.createElement("div");
+                metricLine.className = "flex gap-3 text-[10px] text-slate-500 mt-1.5 font-mono";
+                metricLine.innerHTML = `Yield Spread: <span class="text-emerald-400 font-bold">Rs ${formatDecimal(margin)}</span> | Expected Margin: <span class="${marginColor} font-bold">${markupPercent}%</span>`;
+                infoSec.appendChild(metricLine);
+                row.appendChild(infoSec);
+
+                const actionSec = document.createElement("div");
+                actionSec.className = "flex items-center gap-3 shrink-0";
+                
+                const basePrices = document.createElement("div");
+                basePrices.className = "text-right font-mono text-[10px] leading-tight hidden sm:block";
+                basePrices.innerHTML = `<span class="text-slate-500 block">Base Cost: Rs ${formatDecimal(pBuy)}</span><span class="text-amber-400 block font-bold">Base Sell: Rs ${formatDecimal(pSell)}</span>`;
+                actionSec.appendChild(basePrices);
+
+                const btnGroup = document.createElement("div");
+                btnGroup.className = "flex gap-1";
+
+                const editBtn = document.createElement("button");
+                editBtn.className = "p-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-400 text-[11px] font-mono font-bold px-2.5 rounded-md border border-slate-700/50 transition";
+                editBtn.textContent = "Edit";
+                editBtn.onclick = () => editProduct(prod.id);
+
+                const delBtn = document.createElement("button");
+                delBtn.className = "p-1.5 bg-slate-800 hover:bg-red-950/30 text-red-400 text-[11px] font-mono font-bold px-2.5 rounded-md border border-slate-700/50 transition";
+                delBtn.textContent = "Del";
+                delBtn.onclick = () => deleteProduct(prod.id);
+
+                btnGroup.appendChild(editBtn);
+                btnGroup.appendChild(delBtn);
+                actionSec.appendChild(btnGroup);
+                row.appendChild(actionSec);
+
+                container.appendChild(row);
+            });
+        }
+
+        function toggleHistoryDay(dayId) {
+            const target = document.getElementById(dayId);
+            if (target) target.classList.toggle("hidden");
+        }
+
+        function renderHistory() {
+            const container = document.getElementById("history-list");
+            if (!container) return;
+            container.innerHTML = "";
+
+            if (!state.sales || Object.keys(state.sales).length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-600 text-center py-12 font-mono">No operational metrics logged.</div>`;
+                resetLeaderboardUI();
+                return;
+            }
+
+            const rangeFilterSelect = document.getElementById("leaderboard-range");
+            const rangeFilter = rangeFilterSelect ? rangeFilterSelect.value : "ALL";
+            
+            const targetDateKey = getTargetDateKey();
+            const currentMonthPrefix = targetDateKey.substring(0, 7); 
+
+            const dates = Object.keys(state.sales).sort((a, b) => b.localeCompare(a));
+            
+            let globalRevenue = 0;
+            let globalProfit = 0;
+            let productMetricsAggregator = {};
+            let uniqueDaysCount = 0;
+
+            const productLookupDictionary = new Map(state.products.map(p => [p.id, p]));
+
+            dates.forEach((dateStr, idx) => {
+                const daySales = state.sales[dateStr];
+                if (!daySales || typeof daySales !== "object") return;
+
+                let dayProfit = 0, dayVolume = 0, dayRevenue = 0;
+                let itemBreakdownHtml = "";
+
+                let fitsRangeCriteria = true;
+                if (rangeFilter === "TODAY" && dateStr !== targetDateKey) fitsRangeCriteria = false;
+                if (rangeFilter === "MONTH" && !dateStr.startsWith(currentMonthPrefix)) fitsRangeCriteria = false;
+
+                if (fitsRangeCriteria) uniqueDaysCount++;
+
+                Object.keys(daySales).forEach(prodId => {
+                    const lines = daySales[prodId];
+                    if (!Array.isArray(lines)) return;
+
+                    const baseProdRef = productLookupDictionary.get(prodId);
+                    const displayName = baseProdRef ? baseProdRef.name : `Archived Item (${prodId})`;
+
+                    lines.forEach(entry => {
+                        const qty = entry.qty || 0;
+                        const lineRevenue = entry.sell * qty;
+                        const lineProfit = (entry.sell - entry.buy) * qty;
+
+                        dayRevenue += lineRevenue;
+                        dayProfit += lineProfit;
+                        dayVolume += qty;
+
+                        if (fitsRangeCriteria) {
+                            if (!productMetricsAggregator[prodId]) {
+                                productMetricsAggregator[prodId] = { name: displayName, volume: 0, profit: 0 };
+                            }
+                            productMetricsAggregator[prodId].volume += qty;
+                            productMetricsAggregator[prodId].profit += lineProfit;
+                        }
+
+                        const baselineCost = entry.buy || 0;
+                        const individualSpread = entry.sell - baselineCost;
+                        const lineMarkupPercent = baselineCost > 0 ? ((individualSpread / baselineCost) * 100).toFixed(1) : "0.0";
+
+                        itemBreakdownHtml += `
+                            <div class="flex justify-between items-center text-[11px] py-1.5 border-b border-slate-900 font-mono">
+                                <span class="text-slate-300 w-1/2 truncate uppercase">${displayName} 
+                                    <span class="text-[10px] text-slate-500 font-bold block sm:inline sm:ml-1">@ Rs ${formatDecimal(entry.sell)} (${lineMarkupPercent}%)</span>
+                                </span>
+                                <span class="text-cyan-400 font-black text-center w-1/4">x${qty}</span>
+                                <span class="text-emerald-400 font-bold text-right w-1/4">+Rs ${formatDecimal(lineProfit)}</span>
+                            </div>
+                        `;
+                    });
+                });
+
+                if (fitsRangeCriteria) {
+                    globalRevenue += dayRevenue;
+                    globalProfit += dayProfit;
+                }
+
+                const uniqueDayId = `history-day-${idx}`;
+                const card = document.createElement("div");
+                card.className = "bg-slate-900 rounded-xl border border-slate-800 overflow-hidden shadow-sm";
+                
+                card.innerHTML = `
+                    <div onclick="toggleHistoryDay('${uniqueDayId}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-slate-800/60 transition select-none">
+                        <div>
+                            <span class="text-xs font-black text-slate-200 font-mono">${dateStr}</span>
+                            <span class="text-[11px] text-slate-500 block mt-0.5 font-medium">${dayVolume} units sold · Gross Revenue: Rs ${formatDecimal(dayRevenue)}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-black text-emerald-400 font-mono">Rs ${formatDecimal(dayProfit)}</span>
+                            <span class="text-[8px] text-slate-500 block uppercase tracking-widest font-bold mt-0.5">Audit View</span>
+                        </div>
+                    </div>
+                    <div id="${uniqueDayId}" class="hidden bg-slate-950/40 px-3 pb-2 border-t border-slate-800/60">
+                        <div class="flex justify-between text-[9px] text-slate-600 font-black uppercase tracking-wider py-1.5 border-b border-slate-900">
+                            <span class="w-1/2">Matrix Description</span>
+                            <span class="text-center w-1/4">Volume</span>
+                            <span class="text-right w-1/4">Net Yield</span>
+                        </div>
+                        ${itemBreakdownHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            const divisor = uniqueDaysCount > 0 ? uniqueDaysCount : 1;
+            const avgDailySale = globalRevenue / divisor;
+            const avgDailyProfitAmt = globalProfit / divisor;
+            const avgProfitPct = globalRevenue > 0 ? (globalProfit / globalRevenue) * 100 : 0;
+
+            const aDailySale = document.getElementById("avg-daily-sale");
+            const aDailyProfAmt = document.getElementById("avg-daily-profit-amt");
+            const aDailyProfPct = document.getElementById("avg-daily-profit-pct");
+            const mRangeRev = document.getElementById("meta-range-revenue");
+            const mRangeProf = document.getElementById("meta-range-profit");
+
+            if (aDailySale) aDailySale.textContent = `Rs ${formatDecimal(avgDailySale)}`;
+            if (aDailyProfAmt) aDailyProfAmt.textContent = `Rs ${formatDecimal(avgDailyProfitAmt)}`;
+            if (aDailyProfPct) aDailyProfPct.textContent = `${avgProfitPct.toFixed(2)}%`;
+            if (mRangeRev) mRangeRev.textContent = `Rs ${formatDecimal(globalRevenue)}`;
+            if (mRangeProf) mRangeProf.textContent = `Rs ${formatDecimal(globalProfit)}`;
+
+            calculateAndPublishLeaderboard(productMetricsAggregator);
+        }
+
+        function calculateAndPublishLeaderboard(aggregator) {
+            const mvpListContainer = document.getElementById("mvp-rankings-list");
+            const favListContainer = document.getElementById("fav-rankings-list");
+            if (!mvpListContainer || !favListContainer) return;
+
+            mvpListContainer.innerHTML = "";
+            favListContainer.innerHTML = "";
+
+            const itemsArray = Object.values(aggregator);
+            const topMVPs = [...itemsArray].sort((a, b) => b.profit - a.profit).slice(0, 3);
+            const topFavs = [...itemsArray].sort((a, b) => b.volume - a.volume).slice(0, 3);
+
+            if (topMVPs.length === 0) {
+                mvpListContainer.innerHTML = `<div class="text-[10px] text-slate-600 font-mono py-1">No transaction metrics recorded.</div>`;
+            } else {
+                topMVPs.forEach((item, index) => {
+                    const row = document.createElement("div");
+                    row.className = "flex justify-between items-center text-xs text-slate-300 font-mono py-0.5 border-b border-slate-800/40";
+                    row.innerHTML = `<span class="truncate pr-2 uppercase"><span class="text-emerald-400 font-bold">${index + 1}.</span> ${item.name}</span><span class="text-emerald-400 font-bold shrink-0">Rs ${formatDecimal(item.profit)}</span>`;
+                    mvpListContainer.appendChild(row);
+                });
+            }
+
+            if (topFavs.length === 0) {
+                favListContainer.innerHTML = `<div class="text-[10px] text-slate-600 font-mono py-1">No transaction volume recorded.</div>`;
+            } else {
+                topFavs.forEach((item, index) => {
+                    const row = document.createElement("div");
+                    row.className = "flex justify-between items-center text-xs text-slate-300 font-mono py-0.5 border-b border-slate-800/40";
+                    row.innerHTML = `<span class="truncate pr-2 uppercase"><span class="text-cyan-400 font-bold">${index + 1}.</span> ${item.name}</span><span class="text-cyan-400 font-bold shrink-0">${item.volume} units</span>`;
+                    favListContainer.appendChild(row);
+                });
+            }
+        }
+
+        function resetLeaderboardUI() {
+            const IDs = ["avg-daily-sale", "avg-daily-profit-amt", "avg-daily-profit-pct", "meta-range-revenue", "meta-range-profit"];
+            IDs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = id.endsWith("pct") ? "0.00%" : "Rs 0.00";
+            });
+            const mvp = document.getElementById("mvp-rankings-list");
+            const fav = document.getElementById("fav-rankings-list");
+            if (mvp) mvp.innerHTML = `<div class="text-[10px] text-slate-600 font-mono py-1">No transaction metrics recorded.</div>`;
+            if (fav) fav.innerHTML = `<div class="text-[10px] text-slate-600 font-mono py-1">No transaction volume recorded.</div>`;
+        }
+
+        // --- CORE SYSTEM DATA BACKUP & INTEGRATION UTILITIES ---
+        function exportSystemState() {
+            const outputString = JSON.stringify(state, null, 2);
+            const blob = new Blob([outputString], { type: "application/json" });
+            const downloadAnchor = document.createElement("a");
+            const isoTimestamp = new Date().toISOString().substring(0, 10);
+            
+            downloadAnchor.href = URL.createObjectURL(blob);
+            downloadAnchor.download = `pos_terminal_backup_${isoTimestamp}.json`;
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            document.body.removeChild(downloadAnchor);
+        }
+
+        function importSystemState(event) {
+            const uploadedFile = event.target.files[0];
+            if (!uploadedFile) return;
+
+            const filePipelineReader = new FileReader();
+            filePipelineReader.onload = function(progressEvent) {
+                try {
+                    const parsedPayload = JSON.parse(progressEvent.target.result);
+                    if (parsedPayload && typeof parsedPayload === "object") {
+                        // Integrity verification loops
+                        state.products = Array.isArray(parsedPayload.products) ? parsedPayload.products : [];
+                        state.categories = Array.isArray(parsedPayload.categories) ? parsedPayload.categories : ["General"];
+                        state.sales = (parsedPayload.sales && typeof parsedPayload.sales === "object") ? parsedPayload.sales : {};
+                        
+                        if (!state.categories.includes("General")) {
+                            state.categories.unshift("General");
+                        }
+                        
+                        saveToStorage();
+                        syncOperationalState();
+                        alert("Infrastructure data state synchronized perfectly.");
+                    } else {
+                        alert("Invalid application configuration backup payload structural map.");
+                    }
+                } catch (exceptionErr) {
+                    alert("Failure executing state reconstruction pipeline parse operation.");
+                }
+            };
+            filePipelineReader.readAsText(uploadedFile);
+            event.target.value = ""; // Clear file selector target channel
+        }
+
+        window.addEventListener("DOMContentLoaded", initTerminalState);
+    </script>
+</body>
+</html>
